@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; connect-src 'none'; script-src 'sha256-Y8ZCJHnVK1uipkYVOTl18TkXhDZzuVup1jXmA+UTwpM='; script-src-attr 'none'; style-src 'sha256-DPxF4ER8CVIXIKiQK6LMnhV8NGIOarybF9qWHbvkO+I='; style-src-attr 'none'; img-src data:; media-src data:; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; connect-src https://axelsorrow-messages.orangecraft256.chatgpt.site/message; script-src 'sha256-tazvOKv8JvrR+CzMNUOiHmRypivRHTMvxVR5XUosPzM='; script-src-attr 'none'; style-src 'sha256-ionbYCuRBkyPh9BMGmDbtPXtHDA36IBDrwcwO9ZUtZA='; style-src-attr 'none'; img-src data:; media-src data:; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,6 +71,34 @@ body > svg {display:none}
 #mute.silent #cross {display:block}
 #mute.silent #waves {display:none}
 #wave {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+#writeNote,#sendNote,#openLive{width:100%;min-height:49px;justify-content:center;gap:10px;border-radius:15px;font-weight:650;background:#c7ebff;color:#071c38;margin:14px auto 0}
+#writeNote:hover,#sendNote:enabled:hover,#openLive:hover{background:#e9faff;transform:translateY(-1px)}
+#writeNote svg,#noteDialog svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#noteDialog{color:#f4f9ff;background:linear-gradient(155deg,#183860,#0c1b37 75%);width:min(394px,calc(100% - 32px));max-width:none;max-height:92dvh;padding:22px 24px 25px;border-radius:25px;box-shadow:0 22px 80px #0007;border:1px solid #c2eaff52;text-align:left;overscroll-behavior:contain}
+#noteDialog::backdrop{background:#020b20ac;backdrop-filter:blur(7px)}
+.noteBar,.noteFoot{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.noteBar{color:#abdeff;font-size:14px;font-weight:600}
+#closeNote{width:38px;height:38px;justify-content:center;background:#deefff14;border-radius:50%;margin:-5px -4px -5px 0;color:white}
+#closeNote:hover{background:#deefff30}
+#noteQuestion{font-size:clamp(21px,6vw,25px);line-height:1.22;letter-spacing:-.5px;margin:16px 0 20px;text-wrap:balance}
+#noteText{display:block;width:100%;background:#061632b3;color:white;border:1px solid #b5dcff50;resize:vertical;border-radius:15px;font:16px/1.45 system-ui;padding:14px;min-height:95px;max-height:40dvh}
+#noteText::placeholder{color:#96b2d3}
+.noteFoot{font-size:13px;margin-top:10px;color:#b1cde9}
+#noteCount{font-variant-numeric:tabular-nums;white-space:nowrap}
+#noteResult{margin:14px 0 0;line-height:1.4;font-size:14px;color:#ffd4c7}
+#noteResult:empty{display:none}
+#noteResult.ok{color:#91f8db}
+#sendNote:disabled{opacity:.55;cursor:default}
+@media(max-height:740px){
+body{padding-top:62px;padding-bottom:14px}
+main{padding-top:17px;padding-bottom:10px}
+img{width:91px;height:91px}
+h1{margin:9px 0 15px}
+nav :is(a,button){padding:10px 15px}
+#writeNote{margin-top:10px;min-height:44px}
+footer{margin-top:12px;padding-top:11px}
+}
+@media(max-width:380px){#noteDialog{padding:18px}.noteFoot{font-size:12px}}
 </style>
 </head>
 <body hidden>
@@ -94,6 +122,24 @@ body > svg {display:none}
 <a href="https://www.instagram.com/el.blzebb/" target="_blank" rel="noopener noreferrer"><svg><use href="#brand-instagram"/></svg><span><b>Instagram</b><small>@el.blzebb</small></span><i>↗</i></a>
 <a href="https://www.roblox.com/users/1537693602/profile" target="_blank" rel="noopener noreferrer"><svg><use href="#brand-roblox"/></svg><span><b>Roblox</b><small>@TheAnonymousSpace</small></span><i>↗</i></a>
 </nav>
+<button id="writeNote" type="button" aria-haspopup="dialog" aria-controls="noteDialog">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/><path d="m3.5 6.5 7.2 5.4q1.3 1 2.6 0l7.2-5.4"/></svg>
+Send me a message
+</button>
+<dialog id="noteDialog" aria-labelledby="noteQuestion">
+<form id="noteForm">
+<div class="noteBar"><span>Message Axel</span>
+<button type="button" id="closeNote" aria-label="Close message box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+<h2 id="noteQuestion"><label for="noteText">what do you want to say to me ill read it ofc</label></h2>
+<textarea id="noteText" maxlength="1000" placeholder="Type your message here…" rows="5" required autofocus aria-describedby="noteInfo"></textarea>
+<div class="noteFoot"><span id="noteInfo">Goes to my Discord channel.</span><span id="noteCount">0 / 1000</span></div>
+<input type="text" autocomplete="off" tabindex="-1" id="noteWebsite" aria-hidden="true" hidden>
+<p id="noteResult" role="status" aria-live="polite"></p>
+<a id="openLive" href="https://axelsorrow.github.io/axel-sorrow/" target="_blank" rel="noopener noreferrer" hidden>Open the live page to send ↗</a>
+<button id="sendNote" type="submit" disabled><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-7 18-3.4-7.6L3 10Zm7.6 3.4L21 3"/></svg></button>
+</form>
+</dialog>
+
 <footer aria-label="Music player">
 <div class="row">
 <button id="play" aria-label="Play Blue Lagoon"><svg aria-hidden="true"><use href="#triangle"/></svg></button>
@@ -305,6 +351,82 @@ g.globalAlpha=1}
 function sync(){m.textContent=paused?'▶':'Ⅱ';m.setAttribute('aria-label',(paused?'Resume':'Pause')+' background')}
 m.onclick=()=>{paused=!paused;sync()};sync();onresize=scene;scene();setInterval(()=>{if(!paused&&!document.hidden&&!document.getElementById("wave")){t+=.065;water()}},50)
 
+
+// The only public endpoint is the relay. A Discord webhook never belongs here.
+function setupNotes(){
+  const endpoint='https://axelsorrow-messages.orangecraft256.chatgpt.site/message'
+  const box=el('noteDialog'),form=el('noteForm'),field=el('noteText')
+  const send=el('sendNote'),result=el('noteResult'),buttonText=send.querySelector('span')
+  const live=location.origin==='https://axelsorrow.github.io'
+  let pending=false,until=0,timerId
+  function update(){
+    const seconds=Math.max(0,Math.ceil((until-Date.now())/1000))
+    el('noteCount').textContent=field.value.length+' / 1000'
+    send.disabled=!live || pending || seconds>0 || !field.value.trim()
+    buttonText.textContent=pending?'Sending…':seconds?'Send again in '+seconds+'s':'Send message'
+    if(!seconds) clearInterval(timerId)
+  }
+  function wait(seconds){
+    until=Date.now()+seconds*1000
+    clearInterval(timerId)
+    timerId=setInterval(update,500)
+  }
+  function status(message,success=false){
+    result.classList.toggle('ok',success)
+    result.textContent=message
+  }
+  if(!live){
+    send.hidden=true
+    el('openLive').hidden=false
+    field.disabled=true
+    field.placeholder='Preview only. Use the live website to send a message.'
+  }
+  el('writeNote').onclick=()=>{update();box.showModal()}
+  el('closeNote').onclick=()=>box.close()
+  field.oninput=()=>{status('');update()}
+  form.onsubmit=async event=>{
+    event.preventDefault()
+    update()
+    if(send.disabled)return
+    const message=field.value.trim()
+    if(!/[^\s\p{C}]/u.test(message)){status('Please type a message first.');return}
+    pending=true
+    field.readOnly=true
+    status('')
+    update()
+    const abort=new AbortController()
+    const timeout=setTimeout(()=>abort.abort(),15000)
+    try{
+      const response=await fetch(endpoint,{
+        method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({message,website:el('noteWebsite').value}),
+        signal:abort.signal
+      })
+      const reply=await response.json()
+      if(response.ok && reply.status==='sent'){
+        field.value=''
+        status('Sent to my Discord. Thanks for writing!',true)
+        wait(30)
+      }else if(response.status===429){
+        status('Please wait a little before sending again.')
+        wait(Math.min(3600,Math.max(1,Number(reply.retryAfter)||30)))
+      }else if(response.status===400){
+        status('Please enter a message up to 1,000 characters.')
+      }else{
+        status('Couldn’t confirm delivery. Your draft is still here.')
+      }
+    }catch{
+      status('Couldn’t confirm delivery. Check your connection and try again later.')
+    }finally{
+      clearTimeout(timeout)
+      field.readOnly=false
+      pending=false
+      update()
+    }
+  }
+}
+setupNotes()
 
 }
 </script>
