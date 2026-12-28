@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; connect-src https://axelsorrow-messages.orangecraft256.chatgpt.site/message; script-src 'sha256-tazvOKv8JvrR+CzMNUOiHmRypivRHTMvxVR5XUosPzM='; script-src-attr 'none'; style-src 'sha256-ionbYCuRBkyPh9BMGmDbtPXtHDA36IBDrwcwO9ZUtZA='; style-src-attr 'none'; img-src data:; media-src data:; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; connect-src https://axelsorrow-messages.orangecraft256.chatgpt.site/message; script-src 'sha256-RIcpRcnVTqLzOJY9H2H2WfX9arzoy3R+N35gZUjUruw='; script-src-attr 'none'; style-src 'sha256-l+8v8zKnCc3CiLd1tMxCB1YujQhA/q0eXlHw2G/NkQ0='; style-src-attr 'none'; img-src data:; media-src data:; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -81,8 +81,12 @@ body > svg {display:none}
 #closeNote{width:38px;height:38px;justify-content:center;background:#deefff14;border-radius:50%;margin:-5px -4px -5px 0;color:white}
 #closeNote:hover{background:#deefff30}
 #noteQuestion{font-size:clamp(21px,6vw,25px);line-height:1.22;letter-spacing:-.5px;margin:16px 0 20px;text-wrap:balance}
-#noteText{display:block;width:100%;background:#061632b3;color:white;border:1px solid #b5dcff50;resize:vertical;border-radius:15px;font:16px/1.45 system-ui;padding:14px;min-height:95px;max-height:40dvh}
-#noteText::placeholder{color:#96b2d3}
+.noteLabel{display:block;color:#e3f3ff;font-size:14px;font-weight:600;margin-bottom:6px}
+.noteLabel span{color:#b1cde9;font-weight:400}
+#noteName,#noteText{display:block;width:100%;background:#061632b3;color:white;border:1px solid #b5dcff50;border-radius:15px;font:16px/1.45 system-ui;padding:12px 14px}
+#noteName{height:auto;cursor:text;margin-bottom:12px}
+#noteText{resize:vertical;min-height:95px;max-height:40dvh}
+:is(#noteName,#noteText)::placeholder{color:#96b2d3}
 .noteFoot{font-size:13px;margin-top:10px;color:#b1cde9}
 #noteCount{font-variant-numeric:tabular-nums;white-space:nowrap}
 #noteResult{margin:14px 0 0;line-height:1.4;font-size:14px;color:#ffd4c7}
@@ -131,7 +135,9 @@ Send me a message
 <div class="noteBar"><span>Message Axel</span>
 <button type="button" id="closeNote" aria-label="Close message box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
 <h2 id="noteQuestion"><label for="noteText">what do you want to say to me ill read it ofc</label></h2>
-<textarea id="noteText" maxlength="1000" placeholder="Type your message here…" rows="5" required autofocus aria-describedby="noteInfo"></textarea>
+<label class="noteLabel" for="noteName">Your name <span>(optional)</span></label>
+<input type="text" id="noteName" maxlength="60" autocomplete="nickname" placeholder="Leave blank to send as Anonymous" autofocus>
+<textarea id="noteText" maxlength="1000" placeholder="Type your message here…" rows="4" required aria-describedby="noteInfo"></textarea>
 <div class="noteFoot"><span id="noteInfo">Goes to my Discord channel.</span><span id="noteCount">0 / 1000</span></div>
 <input type="text" autocomplete="off" tabindex="-1" id="noteWebsite" aria-hidden="true" hidden>
 <p id="noteResult" role="status" aria-live="polite"></p>
@@ -356,6 +362,7 @@ m.onclick=()=>{paused=!paused;sync()};sync();onresize=scene;scene();setInterval(
 function setupNotes(){
   const endpoint='https://axelsorrow-messages.orangecraft256.chatgpt.site/message'
   const box=el('noteDialog'),form=el('noteForm'),field=el('noteText')
+  const nameField=el('noteName')
   const send=el('sendNote'),result=el('noteResult'),buttonText=send.querySelector('span')
   const live=location.origin==='https://axelsorrow.github.io'
   let pending=false,until=0,timerId
@@ -379,11 +386,13 @@ function setupNotes(){
     send.hidden=true
     el('openLive').hidden=false
     field.disabled=true
+    nameField.disabled=true
     field.placeholder='Preview only. Use the live website to send a message.'
   }
   el('writeNote').onclick=()=>{update();box.showModal()}
   el('closeNote').onclick=()=>box.close()
   field.oninput=()=>{status('');update()}
+  nameField.oninput=()=>{status('');update()}
   form.onsubmit=async event=>{
     event.preventDefault()
     update()
@@ -392,6 +401,7 @@ function setupNotes(){
     if(!/[^\s\p{C}]/u.test(message)){status('Please type a message first.');return}
     pending=true
     field.readOnly=true
+    nameField.readOnly=true
     status('')
     update()
     const abort=new AbortController()
@@ -400,19 +410,20 @@ function setupNotes(){
       const response=await fetch(endpoint,{
         method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
         headers:{'Content-Type':'text/plain;charset=UTF-8'},
-        body:JSON.stringify({message,website:el('noteWebsite').value}),
+        body:JSON.stringify({name:nameField.value.trim(),message,website:el('noteWebsite').value}),
         signal:abort.signal
       })
       const reply=await response.json()
       if(response.ok && reply.status==='sent'){
         field.value=''
+        nameField.value=''
         status('Sent to my Discord. Thanks for writing!',true)
         wait(30)
       }else if(response.status===429){
         status('Please wait a little before sending again.')
         wait(Math.min(3600,Math.max(1,Number(reply.retryAfter)||30)))
       }else if(response.status===400){
-        status('Please enter a message up to 1,000 characters.')
+        status('Use up to 60 characters for your name and 1,000 for your message.')
       }else{
         status('Couldn’t confirm delivery. Your draft is still here.')
       }
@@ -421,6 +432,7 @@ function setupNotes(){
     }finally{
       clearTimeout(timeout)
       field.readOnly=false
+      nameField.readOnly=false
       pending=false
       update()
     }
